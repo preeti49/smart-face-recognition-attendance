@@ -1,0 +1,63 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# SQLite databases (never commit local user/attendance/biometric DBs)
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+
+# Biometric data, embeddings, and any temporary captures (Privacy & Security Rule)
+data/
+captures/
+uploads/
+*.npy
+*.npz
+*.pkl
+*.jpg
+*.jpeg
+*.png
+!static/images/*.png
+!static/images/*.jpg
+!static/images/*.svg
+
+# Downloaded pretrained model weights (large binary files)
+models/*.onnx
+models/*.pb
+models/*.pth
+models/*.pt
+models/*.bin
+models/*.zip
+models/insightface/
+models/weights/
+
+# Runtime logs
+logs/*.log
+logs/*.log.*
+
+# Testing and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
