@@ -44,6 +44,7 @@ models/*.pt
 models/*.bin
 models/*.zip
 models/insightface/
+models/models/
 models/weights/
 
 # Runtime logs

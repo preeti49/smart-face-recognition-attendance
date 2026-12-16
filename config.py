@@ -50,10 +50,15 @@ class Config:
     CAMERA_FPS = int(os.getenv("CAMERA_FPS", "30"))
 
     # --- Computer Vision & ML Thresholds ---
+    # Pretrained InsightFace model pack ('buffalo_sc' for fast CPU, 'buffalo_l' for ResNet50)
+    MODEL_PACK_NAME = os.getenv("MODEL_PACK_NAME", "buffalo_sc")
+    DETECTION_INPUT_SIZE = (640, 640)
     # Minimum detector confidence to accept a bounding box as a face
     DETECTION_CONFIDENCE_THRESHOLD = float(
         os.getenv("DETECTION_CONFIDENCE_THRESHOLD", "0.60")
     )
+    # Mean LAB luminance below this triggers CLAHE contrast enhancement
+    LOW_LIGHT_LUMA_THRESHOLD = float(os.getenv("LOW_LIGHT_LUMA_THRESHOLD", "75.0"))
     # Cosine similarity threshold for identity matching (higher = stricter match).
     # Must be tuned on a validation set to balance FAR and FRR.
     RECOGNITION_SIMILARITY_THRESHOLD = float(
