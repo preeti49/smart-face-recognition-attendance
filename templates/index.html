@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Live Scanner | FaceAttend{% endblock %}
+{% block page_heading %}Live Face Recognition &amp; Attendance{% endblock %}
+
+{% block content %}
+<div id="scanner-alert" class="alert hidden"></div>
+
+<div class="grid-scanner">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Webcam Stream &amp; Detection Overlay</div>
+        <div class="card-subtitle">Detects multiple faces, aligns via 5-point landmarks, and enforces UNKNOWN below threshold.</div>
+      </div>
+      <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.86rem; font-weight: 600;">
+        <input id="auto-scan-toggle" type="checkbox" checked />
+        Auto-Scan (1.2s)
+      </label>
+    </div>
+
+    <div class="camera-stage">
+      <video id="scanner-video" autoplay muted playsinline></video>
+      <canvas id="scanner-overlay"></canvas>
+      <img id="server-feed-img" class="hidden" alt="Server Camera Stream" />
+      <div id="scanner-placeholder" class="camera-placeholder">
+        <strong>Camera Stopped</strong>
+        <span>Click "Start Browser Camera" or "Server OpenCV Stream" below.</span>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top: 1rem;">
+      <button id="start-scanner-btn" type="button" class="btn btn-primary">Start Browser Camera</button>
+      <button id="scan-once-btn" type="button" class="btn btn-secondary" disabled>Scan Frame Now</button>
+      <button id="stop-scanner-btn" type="button" class="btn btn-danger" disabled>Stop</button>
+      <button id="server-feed-btn" type="button" class="btn btn-secondary">Server OpenCV Stream</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Live Recognition Feed</div>
+        <div class="card-subtitle">Same-day duplicate attendance is prevented automatically.</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 1rem;">
+      <div class="kpi-card" style="padding: 0.85rem;">
+        <div class="kpi-label">Faces in Frame</div>
+        <div id="scan-face-count" class="kpi-value" style="font-size: 1.4rem;">0</div>
+      </div>
+      <div class="kpi-card" style="padding: 0.85rem;">
+        <div class="kpi-label">Frame Latency</div>
+        <div id="scan-latency" class="kpi-value" style="font-size: 1.4rem;">-- ms</div>
+      </div>
+    </div>
+
+    <div id="recognition-feed" class="feed-list">
+      <div class="feed-item">
+        <span class="card-subtitle">Waiting for live scan...</span>
+      </div>
+    </div>
+
+    <div class="notice-box">
+      <strong>Liveness Disclaimer:</strong> Standard 2D webcam recognition verifies embedding similarity only and does not defend against printed photo or screen replay spoofing.
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/camera_ui.js') }}"></script>
+{% endblock %}

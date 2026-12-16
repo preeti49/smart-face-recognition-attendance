@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Sign In | FaceAttend</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="FaceAttend Logo" />
+      <div>
+        <h1 style="font-size: 1.35rem; font-weight: 700;">FaceAttend Admin</h1>
+        <p class="card-subtitle">Smart Face Recognition &amp; Attendance</p>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label for="username">Administrator Username</label>
+        <input id="username" name="username" type="text" class="form-control" required autocomplete="username" autofocus />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" class="form-control" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+    </form>
+
+    <div class="notice-box">
+      <strong>Security Notice:</strong> Standard 2D RGB face recognition does not provide hardware liveness detection. Ensure operator supervision during attendance capture.
+    </div>
+  </div>
+</body>
+</html>

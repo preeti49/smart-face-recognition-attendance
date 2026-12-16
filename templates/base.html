@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Smart Face Attendance{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="brand">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" />
+          <div>
+            <div class="brand-title">FaceAttend</div>
+            <div class="brand-sub">ArcFace Biometric Suite</div>
+          </div>
+        </div>
+
+        <nav class="nav-links">
+          <a href="{{ url_for('dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+            Dashboard
+          </a>
+          <a href="{{ url_for('live_recognition') }}" class="nav-link {% if active_page == 'scanner' %}active{% endif %}">
+            Live Scanner
+          </a>
+          <a href="{{ url_for('register_page') }}" class="nav-link {% if active_page == 'register' %}active{% endif %}">
+            Register User
+          </a>
+          <a href="{{ url_for('attendance_page') }}" class="nav-link {% if active_page == 'attendance' %}active{% endif %}">
+            Attendance Logs
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="admin-chip">
+          <span>Admin: <strong>{{ admin_username or 'admin' }}</strong></span>
+        </div>
+        <form action="{{ url_for('logout') }}" method="post">
+          <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%;">Sign Out</button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle Menu">&#9776;</button>
+          <h1>{% block page_heading %}Overview{% endblock %}</h1>
+        </div>
+        <div class="topbar-meta">
+          <span class="badge badge-info">Model: {{ model_pack or 'buffalo_sc' }}</span>
+          <span id="topbar-threshold" class="badge badge-success">
+            Threshold: {{ "%.2f"|format(recognition_threshold|default(0.45)) }}
+          </span>
+        </div>
+      </header>
+
+      <main class="page-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

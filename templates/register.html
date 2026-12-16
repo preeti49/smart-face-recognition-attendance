@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Register User | FaceAttend{% endblock %}
+{% block page_heading %}Biometric User Registration{% endblock %}
+
+{% block content %}
+<div id="register-alert" class="alert hidden"></div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Enroll New Participant</div>
+        <div class="card-subtitle">Captures {{ registration_samples }} validated face samples in memory; raw images are discarded immediately.</div>
+      </div>
+    </div>
+
+    <div class="camera-stage" style="margin-bottom: 1rem;">
+      <video id="reg-video" autoplay muted playsinline></video>
+      <div id="reg-placeholder" class="camera-placeholder">
+        <strong>Camera Inactive</strong>
+        <span>Start the webcam and position only the registering participant in frame.</span>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom: 1rem;">
+      <button id="reg-start-cam" type="button" class="btn btn-secondary">Start Webcam</button>
+      <button id="reg-stop-cam" type="button" class="btn btn-danger" disabled>Stop Webcam</button>
+    </div>
+
+    <form id="register-form" data-samples="{{ registration_samples }}">
+      <div class="form-group">
+        <label for="reg-user-code">Unique User ID *</label>
+        <input id="reg-user-code" type="text" class="form-control" placeholder="e.g., CS2025001" required />
+      </div>
+      <div class="form-group">
+        <label for="reg-full-name">Full Name *</label>
+        <input id="reg-full-name" type="text" class="form-control" placeholder="e.g., Aarav Sharma" required />
+      </div>
+      <div class="grid-2" style="gap: 0.75rem;">
+        <div class="form-group">
+          <label for="reg-department">Department</label>
+          <input id="reg-department" type="text" class="form-control" placeholder="e.g., CSE" />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email (Optional)</label>
+          <input id="reg-email" type="email" class="form-control" placeholder="name@example.com" />
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="reg-consent" type="checkbox" required />
+        <span>
+          <strong>Informed Consent:</strong> The participant consents to extracting a 512-D facial embedding for attendance tracking (no raw photos are saved).
+        </span>
+      </label>
+
+      <div id="reg-progress-track" class="hidden" style="margin-bottom: 1rem;">
+        <div id="reg-progress-text" class="card-subtitle"></div>
+        <div class="progress-track">
+          <div id="reg-progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <button id="reg-submit-btn" type="submit" class="btn btn-primary" style="width: 100%;" disabled>
+        Capture {{ registration_samples }} Samples &amp; Register
+      </button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Registered Users Directory</div>
+        <div class="card-subtitle">Deleting a user permanently removes their embedding and attendance history.</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Full Name</th>
+            <th>Dept</th>
+            <th>Samples</th>
+            <th>Model</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="users-table-body">
+          {% for u in users %}
+          <tr>
+            <td><strong>{{ u.user_code }}</strong></td>
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.department or '-' }}</td>
+            <td>{{ u.sample_count }}</td>
+            <td><span class="badge badge-info">{{ u.model_name or 'arcface' }}</span></td>
+            <td>
+              <button type="button" class="btn btn-danger btn-sm delete-user-btn" data-code="{{ u.user_code }}">
+                Delete
+              </button>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="card-subtitle">No registered users yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/camera_ui.js') }}"></script>
+{% endblock %}
