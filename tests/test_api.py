@@ -170,12 +170,24 @@ def test_end_to_end_registration_recognition_attendance_and_export(client) -> No
     assert "CS2025015" in csv_body
     assert "Riya Sen" in csv_body
 
-    # Threshold update validation & success
-    bad_t = test_client.post("/api/settings/threshold", json={"threshold": 1.5})
-    assert bad_t.status_code == 400
+    # Threshold update validation & success (reject out-of-range, bool, missing)
+    assert test_client.post("/api/settings/threshold", json={"threshold": 1.5}).status_code == 400
+    assert test_client.post("/api/settings/threshold", json={"threshold": True}).status_code == 400
+    assert test_client.post("/api/settings/threshold", json={}).status_code == 400
     ok_t = test_client.post("/api/settings/threshold", json={"threshold": 0.55})
     assert ok_t.status_code == 200
     assert ok_t.get_json()["threshold"] == pytest.approx(0.55)
+
+    # Invalid payloads return 400 JSON cleanly
+    assert test_client.post("/api/recognize", json={}).status_code == 400
+    assert test_client.post("/api/users/register", json={"frames": "not-a-list"}).status_code == 400
+
+    # Video feed gracefully yields status JPEG when no physical camera is available
+    feed_resp = test_client.get("/video_feed")
+    assert feed_resp.status_code == 200
+    assert "multipart/x-mixed-replace" in feed_resp.content_type
+    feed_bytes = feed_resp.get_data()
+    assert b"\xff\xd8" in feed_bytes  # contains valid fallback JPEG frame
 
     # Delete user wipes biometric & attendance records
     del_resp = test_client.delete("/api/users/CS2025015")

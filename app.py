@@ -17,7 +17,6 @@ from flask import (
     render_template,
     request,
     session,
-    stream_with_context,
     url_for,
 )
 
@@ -262,7 +261,7 @@ def create_app(
                 cam.release()
 
         return Response(
-            stream_with_context(generate_mjpeg()),
+            generate_mjpeg(),
             mimetype="multipart/x-mixed-replace; boundary=frame",
         )
 
@@ -399,10 +398,11 @@ def create_app(
     @login_required
     def api_update_threshold() -> Any:
         payload = request.get_json(silent=True) or {}
-        if "threshold" not in payload:
-            return jsonify({"error": "Threshold value is required."}), 400
+        raw_threshold = payload.get("threshold")
+        if raw_threshold is None or isinstance(raw_threshold, bool):
+            return jsonify({"error": "Numeric threshold value is required."}), 400
         try:
-            svc("recognizer").set_threshold(float(payload["threshold"]))
+            svc("recognizer").set_threshold(float(raw_threshold))
         except (TypeError, ValueError) as exc:
             return jsonify({"error": str(exc)}), 400
         updated = svc("recognizer").similarity_threshold

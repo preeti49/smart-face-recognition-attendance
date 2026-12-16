@@ -195,9 +195,10 @@ def test_attendance_filters_and_sql_injection_safety(db: DatabaseManager) -> Non
     assert len(db.get_attendance_records(date_filter="2026-12-16")) == 1
     assert len(db.get_attendance_records(search_query="Kabir")) == 1
 
-    # Parameterized query treats SQL injection payload as literal search text
+    # Parameterized query treats SQL injection payload and LIKE wildcards as literal text
     injected = db.get_attendance_records(search_query="' OR '1'='1")
     assert injected == []
+    assert db.get_attendance_records(search_query="%") == []
     assert db.count_users() == 2
 
 

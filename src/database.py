@@ -275,9 +275,15 @@ class DatabaseManager:
             params.append(date_filter)
 
         if search_query:
-            like_term = f"%{search_query.strip()}%"
+            escaped = (
+                search_query.strip()
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+            )
+            like_term = f"%{escaped}%"
             clauses.append(
-                "(u.user_code LIKE ? OR u.full_name LIKE ? OR COALESCE(u.department, '') LIKE ?)"
+                "(u.user_code LIKE ? ESCAPE '\\' OR u.full_name LIKE ? ESCAPE '\\' OR COALESCE(u.department, '') LIKE ? ESCAPE '\\')"
             )
             params.extend([like_term, like_term, like_term])
 
