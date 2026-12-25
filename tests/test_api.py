@@ -107,6 +107,53 @@ def test_health_and_auth_guards(client) -> None:
     assert test_client.get("/attendance").status_code == 200
 
 
+def test_first_time_setup_flow_and_lockdown() -> None:
+    app = create_app(
+        TestConfig,
+        detector=_ApiStubDetector(),
+        encoder=_ApiStubEncoder(),
+        camera=_ApiStubCamera(),
+    )
+    try:
+        with app.test_client() as test_client:
+            # With 0 admins, /login redirects to /setup
+            login_redir = test_client.get("/login", follow_redirects=False)
+            assert login_redir.status_code == 302
+            assert "/setup" in login_redir.headers["Location"]
+            assert test_client.get("/setup").status_code == 200
+
+            # Mismatched passwords rejected
+            bad_setup = test_client.post(
+                "/setup",
+                data={
+                    "username": "rahul@gmail.com",
+                    "password": "StrongPass#2026",
+                    "confirm_password": "DifferentPass#2026",
+                },
+            )
+            assert bad_setup.status_code == 400
+
+            # Valid setup creates admin and signs straight into dashboard
+            ok_setup = test_client.post(
+                "/setup",
+                data={
+                    "username": "rahul@gmail.com",
+                    "password": "StrongPass#2026",
+                    "confirm_password": "StrongPass#2026",
+                },
+                follow_redirects=False,
+            )
+            assert ok_setup.status_code == 302
+            assert "/dashboard" in ok_setup.headers["Location"]
+            assert test_client.get("/dashboard").status_code == 200
+
+            # Subsequent access to /setup is permanently locked
+            assert test_client.get("/setup").status_code == 302
+            assert test_client.post("/setup", data={}).status_code == 403
+    finally:
+        app.extensions["services"]["db"].close()
+
+
 def test_end_to_end_registration_recognition_attendance_and_export(client) -> None:
     test_client, _ = client
     _login_admin(test_client)

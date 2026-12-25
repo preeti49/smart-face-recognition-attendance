@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Optional
 
 
-USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
+USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.@-]{3,64}$")
 USER_CODE_PATTERN = re.compile(r"^[A-Za-z0-9_-]{2,32}$")
 NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z .'-]{1,79}$")
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -58,7 +58,7 @@ def validate_username(username: str) -> str:
     cleaned = (username or "").strip()
     if not USERNAME_PATTERN.match(cleaned):
         raise ValueError(
-            "Username must be 3-32 characters and contain only letters, numbers, '.', '_', or '-'."
+            "Username must be 3-64 characters and contain only letters, numbers, '.', '_', '-', or '@'."
         )
     return cleaned
 

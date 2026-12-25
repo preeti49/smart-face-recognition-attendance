@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>First-Time Admin Setup | FaceAttend</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="FaceAttend Logo" />
+      <div>
+        <h1 style="font-size: 1.3rem; font-weight: 700;">Initial Admin Setup</h1>
+        <p class="card-subtitle">Create your administrator account to get started</p>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('setup_admin') }}">
+      <div class="form-group">
+        <label for="username">Administrator Username or Email</label>
+        <input id="username" name="username" type="text" class="form-control"
+               placeholder="e.g., admin or rahul@gmail.com" required autofocus />
+      </div>
+      <div class="form-group">
+        <label for="password">Password (min 8 characters)</label>
+        <input id="password" name="password" type="password" class="form-control"
+               minlength="8" required autocomplete="new-password" />
+      </div>
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input id="confirm_password" name="confirm_password" type="password" class="form-control"
+               minlength="8" required autocomplete="new-password" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Create Admin &amp; Continue</button>
+    </form>
+
+    <div class="notice-box">
+      <strong>One-Time Setup:</strong> This page disables itself automatically once the first administrator account is created.
+    </div>
+  </div>
+</body>
+</html>

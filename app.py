@@ -120,10 +120,43 @@ def create_app(
         }
 
     # ------------------------------------------------------------------
-    # Authentication Routes
+    # Authentication & First-Time Setup Routes
     # ------------------------------------------------------------------
+    @app.route("/setup", methods=["GET", "POST"])
+    def setup_admin() -> Any:
+        if svc("db").count_admins() > 0:
+            if request.method == "POST":
+                return "Administrator account already configured.", 403
+            return redirect(url_for("login"))
+
+        if request.method == "POST":
+            username = request.form.get("username", "")
+            password = request.form.get("password", "")
+            confirm = request.form.get("confirm_password", "")
+            if password != confirm:
+                flash("Passwords do not match.", "error")
+                return render_template("setup.html"), 400
+            try:
+                admin_id = svc("auth").register_admin(username, password)
+            except ValueError as exc:
+                flash(str(exc), "error")
+                return render_template("setup.html"), 400
+
+            admin = svc("db").get_admin_by_id(admin_id)
+            session.clear()
+            session["admin_id"] = admin["id"]
+            session["admin_username"] = admin["username"]
+            logger.info("Initial administrator %r created via /setup.", admin["username"])
+            flash("Administrator account created. Welcome!", "success")
+            return redirect(url_for("dashboard"))
+
+        return render_template("setup.html")
+
     @app.route("/login", methods=["GET", "POST"])
     def login() -> Any:
+        if svc("db").count_admins() == 0:
+            return redirect(url_for("setup_admin"))
+
         if "admin_id" in session:
             return redirect(url_for("dashboard"))
 
