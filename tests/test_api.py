@@ -8,6 +8,7 @@ import pytest
 
 from app import create_app
 from config import TestConfig
+from src.camera import CameraManager
 from src.face_detection import DetectedFace, FaceDetector
 from src.face_encoding import FaceEncoder, l2_normalize
 
@@ -52,12 +53,21 @@ class _ApiStubEncoder(FaceEncoder):
         return _unit_vec(int(frame[0, 0, 1]))
 
 
+class _ApiStubCamera(CameraManager):
+    def read_frame_safe(self):
+        return False, None, "Simulated offline camera"
+
+    def release(self) -> None:
+        return None
+
+
 @pytest.fixture()
 def client():
     app = create_app(
         TestConfig,
         detector=_ApiStubDetector(),
         encoder=_ApiStubEncoder(),
+        camera=_ApiStubCamera(),
     )
     services = app.extensions["services"]
     services["auth"].register_admin("admin1", "StrongPass#2026")

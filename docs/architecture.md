@@ -1,6 +1,6 @@
 # System Architecture & Technology Choices
 
-> **Status:** Stage 2 Architectural Blueprint (will be refined with final implementation details in Stage 12).
+> **Status:** Final Stage 12 Architecture Reference (synchronized with implemented codebase).
 
 ## 1. Architectural Philosophy
 
@@ -26,25 +26,38 @@ Face-Detection/
 │
 ├── src/                     # Core business logic & ML pipeline packages
 │   ├── __init__.py
-│   ├── camera.py            # Thread-safe OpenCV VideoCapture manager & frame streaming
-│   ├── face_detection.py    # Multi-face detection, low-light CLAHE enhancement, landmarks
-│   ├── face_encoding.py     # Face alignment, preprocessing & embedding extraction
-│   ├── face_recognition.py  # Cosine similarity matching, thresholding, UNKNOWN handling
-│   ├── attendance.py        # Attendance marking, daily deduplication, stats & CSV export
+│   ├── camera.py            # Thread-safe OpenCV VideoCapture manager & JPEG encoding
+│   ├── face_detection.py    # Multi-face SCRFD detection, low-light CLAHE, landmarks
+│   ├── face_encoding.py     # Landmark alignment, preprocessing & 512-D ArcFace encoding
+│   ├── face_recognition.py  # Vectorized cosine similarity matching & UNKNOWN handling
+│   ├── registration.py      # Multi-frame enrollment validation, consent & user deletion
+│   ├── attendance.py        # Attendance marking, daily deduplication, Pandas CSV export
 │   ├── database.py          # SQLite connection helper & parameterized CRUD queries
-│   ├── authentication.py    # Admin password hashing, verification & session guard
-│   └── utils.py             # Logging setup, input validators & helper utilities
+│   ├── authentication.py    # Salted scrypt password hashing & @login_required guard
+│   ├── evaluation.py        # Precision, Recall, FAR, FRR & CPU latency benchmark
+│   └── utils.py             # Rotating logging setup & strict input validators
 │
-├── models/                  # Model configuration & technical notes (weights gitignored)
-├── database/                # Schema definitions & database initialization scripts
-├── templates/               # Jinja2 HTML templates (login, live view, register, attendance, dashboard)
-├── static/                  # Frontend CSS, JS, and non-biometric UI images
-├── logs/                    # Runtime logs (gitignored)
-├── tests/                   # Automated unit & integration tests (synthetic test data)
+├── models/                  # Model configuration & technical docs (ONNX weights gitignored)
 │   ├── __init__.py
+│   ├── model_config.py      # Thread-safe cached FaceAnalysis CPU loader
+│   └── README.md
+├── database/                # Schema definitions & database initialization scripts
+│   ├── __init__.py
+│   ├── schema.sql
+│   └── init_db.py
+├── templates/               # Jinja2 HTML templates (base, login, index, register, attendance, dashboard)
+├── static/                  # Frontend CSS, JS, and vector brand logo
+├── logs/                    # Runtime logs (gitignored)
+├── tests/                   # Automated unit & integration tests (35 pytest tests)
+│   ├── __init__.py
+│   ├── test_api.py
+│   ├── test_attendance.py
+│   ├── test_authentication.py
 │   ├── test_database.py
-│   ├── test_recognition.py
-│   └── test_attendance.py
+│   ├── test_detection.py
+│   ├── test_evaluation.py
+│   └── test_recognition.py
+│   └── test_registration.py
 └── docs/                    # Architecture, algorithms & interview preparation docs
     ├── architecture.md
     ├── algorithms.md
